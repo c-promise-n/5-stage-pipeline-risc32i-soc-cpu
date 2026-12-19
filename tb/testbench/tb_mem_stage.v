@@ -52,6 +52,7 @@ module tb_mem_stage;
     wire [1:0]  wb_sel_out;
     wire        wb_from_uart;
     wire [31:0] wb_uart_rdata;
+    wire [31:0] wb_ram_rdata;
 
     wire        write_en;
     wire [4:0]  write_reg;
@@ -86,17 +87,19 @@ module tb_mem_stage;
     );
 
     mem_wb u_mem_wb (
-        .clk(clk), .rst(rst), .flush(1'b0), .stall(1'b0),
+        .clk(clk), .rst(rst), .flush(1'b0), .stall(mem_stall),
         .mem_valid(mem_valid), .mem_pc_plus4(mem_pc_plus4),
         .mem_alu_result(mem_alu_result), .mem_rd(mem_rd),
         .mem_funct3(mem_funct3), .mem_reg_write(mem_reg_write),
         .mem_wb_sel(mem_wb_sel),
         .mem_from_uart(mem_from_uart), .mem_uart_rdata(mem_uart_rdata),
+        .ram_rdata(ram_rdata),
         .wb_valid(wb_valid), .wb_pc_plus4(wb_pc_plus4),
         .wb_alu_result(wb_alu_result), .wb_rd(wb_rd),
         .wb_funct3(wb_funct3), .wb_reg_write(wb_reg_write),
         .wb_sel(wb_sel_out),
-        .wb_from_uart(wb_from_uart), .wb_uart_rdata(wb_uart_rdata)
+        .wb_from_uart(wb_from_uart), .wb_uart_rdata(wb_uart_rdata),
+        .wb_ram_rdata(wb_ram_rdata)
     );
 
     wb_stage u_wb_stage (
@@ -105,7 +108,7 @@ module tb_mem_stage;
         .wb_funct3(wb_funct3), .wb_reg_write(wb_reg_write),
         .wb_sel(wb_sel_out),
         .wb_from_uart(wb_from_uart), .wb_uart_rdata(wb_uart_rdata),
-        .ram_rdata(ram_rdata),
+        .wb_ram_rdata(wb_ram_rdata),
         .write_en(write_en), .write_reg(write_reg),
         .write_data(write_data)
     );
@@ -238,11 +241,14 @@ module tb_mem_stage;
         chk32(write_reg, 32'hA);
         chk32(write_data, 32'h1111_1111);
         tick;
-        chk1(write_en, 1'b0);
+        chk1(write_en, 1'b1);
+        chk32(write_reg, 32'hA);
+        chk32(write_data, 32'h1111_1111);
         uart_rdata = 32'h0000_0000;
         #1;
         chk1(mem_stall, 1'b0);
         tick;
+        chk1(write_en, 1'b0);
 
         $display("case5c: lw @0x8000_0000 (UART read)");
         uart_rdata = 32'h1234_5678;

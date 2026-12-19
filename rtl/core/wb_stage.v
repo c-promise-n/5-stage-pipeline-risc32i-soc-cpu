@@ -9,7 +9,7 @@
 //  wb_sel 负责最终选择 ALU / load / PC+4；未映射 load 行为返回0。
 //  顶层连线：
 //    wb_* 来自 mem_wb.wb_*；wb_from_uart/wb_uart_rdata 来自 mem_wb；
-//    ram_rdata 接 unified_ram.data_rdata；
+//    wb_ram_rdata 来自 mem_wb（stall 时已保持的 RAM load 数据）；
 //    write_en/write_reg/write_data 接 B 组 regfile.write_en/WriteReg/WriteData；
 //    write_data 同时接 forward_mux.mem_wb_wdata。
 //=============================================================================
@@ -25,7 +25,7 @@ module wb_stage (
     input  wire [1:0]  wb_sel,
     input  wire        wb_from_uart,
     input  wire [31:0] wb_uart_rdata,
-    input  wire [31:0] ram_rdata,
+    input  wire [31:0] wb_ram_rdata,
 
     output wire        write_en,
     output wire [4:0]  write_reg,
@@ -34,7 +34,7 @@ module wb_stage (
 
     wire load_from_ram = (wb_sel == 2'b01) && (wb_alu_result[31:15] == 17'd0);
     wire [31:0] raw_load_data = wb_from_uart ? wb_uart_rdata :
-                            load_from_ram ? ram_rdata : 32'b0;
+                            load_from_ram ? wb_ram_rdata : 32'b0;
     wire [31:0] load_data;
 
     load_ext u_load_ext (
