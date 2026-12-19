@@ -87,6 +87,5 @@ assign halt_code = illegal_inst ? 2'b11 : decoder_halt_code;
 assign lsu_func3 = func3;
 assign branch_op = func3;
 
-
-
 endmodule
+ 

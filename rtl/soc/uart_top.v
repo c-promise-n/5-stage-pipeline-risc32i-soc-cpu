@@ -38,7 +38,7 @@ module uart_top (
 
     output tx_o
 );
-    parameter BAUD_RATE = 921_600;
+    parameter BAUD_RATE = 115200;
 
     wire tx_busy;
     wire tx_valid_pulse;

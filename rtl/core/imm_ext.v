@@ -40,6 +40,5 @@ always @(*) begin
     default: imm_ext_o = 32'b0;
     endcase
 end
-
-
 endmodule
+ 

@@ -37,9 +37,12 @@ module pc_fetch (
 
     input [31:0] pc_target,    
     // input target pc, in use when J-tpye instruction
-    output reg [31:0] pc_o
-    // 5 bits pc signal
+    output reg [31:0] pc_o,
+    output [31:0] pc_plus4_o
+    // 32 bits pc signal
 );
+
+    assign pc_plus4_o = pc_o + 32'd4;
     always @(posedge clk) begin
         if (rst) 
             pc_o <= 32'b0;
@@ -47,9 +50,10 @@ module pc_fetch (
             if (pc_ctrl == 1'b1)
                 pc_o <= pc_target;
             else 
-                pc_o <= pc_o + 32'd4;
+                pc_o <= pc_plus4_o;
         end
         else 
             pc_o <= pc_o;
     end
 endmodule
+ 
